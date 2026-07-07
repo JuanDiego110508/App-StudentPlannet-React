@@ -1,17 +1,12 @@
 import React, { useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
+import {View, Text, StyleSheet, TouchableOpacity, ScrollView,} from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import Colors from "../constants/Colors";
 import Header from "../components/Header";
 import { useTasks } from "../hooks/useTask";
-import { RootTabParamList } from "../navigation/AppNavigator";
+import { useSubjects } from "../hooks/useSubject";
 
 type Props = NativeStackScreenProps<any>;
 
@@ -19,27 +14,35 @@ export default function HomeScreen({ navigation }: Props) {
 
   const { tasks } = useTasks();
 
+  const { subjects } = useSubjects();
+
   const statistics = useMemo(() => {
 
-    const completed = tasks.filter(task => task.completed).length;
+  const completed = tasks.filter(
+    task => task.completed
+  ).length;
 
-    const pending = tasks.length - completed;
+  const pending = tasks.length - completed;
 
-    return {
-      total: tasks.length,
-      completed,
-      pending,
-    };
-
-  }, [tasks]);
+  return {
+    total: tasks.length,
+    completed,
+    pending,
+    subjects: subjects.length,
+  };
+}, [tasks, subjects]);
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+    style={styles.container}
+    contentContainerStyle={styles.content} 
+    showsVerticalScrollIndicator={false}>
+
 
       <Header
         title="Student Planner"
         subtitle="Organiza tu vida académica."
-      />
+        />
 
       <View style={styles.cardContainer}>
 
@@ -48,21 +51,21 @@ export default function HomeScreen({ navigation }: Props) {
           value={statistics.pending}
           color="#F59E0B"
           icon="time-outline"
-        />
+          />
 
         <StatisticCard
           title="Completadas"
           value={statistics.completed}
           color="#22C55E"
           icon="checkmark-circle"
-        />
+          />
 
         <StatisticCard
           title="Total"
           value={statistics.total}
           color="#4F46E5"
           icon="clipboard"
-        />
+          />
 
       </View>
 
@@ -78,12 +81,12 @@ export default function HomeScreen({ navigation }: Props) {
         />
 
         <Text style={styles.buttonText}>
-          Administrar tareas
+          Ver mis tareas
         </Text>
 
       </TouchableOpacity>
 
-    </View>
+    </ScrollView>
   );
 }
 
@@ -133,17 +136,33 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
+  content: {
+    paddingBottom: 40,
+  },
+
   cardContainer: {
     marginTop: 20,
-    gap: 15,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
   },
 
   card: {
+    width: "48%",
     backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 22,
+    borderRadius: 18,
+    paddingVertical: 24,
     alignItems: "center",
-    elevation: 2,
+    marginBottom: 16,
+
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
   },
 
   cardValue: {
@@ -160,14 +179,23 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    marginTop: 35,
+    marginTop: 25,
     backgroundColor: Colors.primary,
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 16,
+    paddingVertical: 16,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 10,
+
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+      elevation: 5,
   },
 
   buttonText: {

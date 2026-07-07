@@ -1,32 +1,41 @@
 import React from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
+import {View, Text, TouchableOpacity, StyleSheet,} from "react-native";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import Colors from "../constants/Colors";
-import { Task } from "../types/Task";
 
-interface TaskCardProps {
-  task: Task;
-  onToggle: (id: string) => void;
-  onDelete: (id: string) => void;
+import Colors from "../constants/Colors";
+import Card from "./Card";
+
+import { Task } from "../types/Task";
+import { useSubjects } from "../hooks/useSubject";
+
+interface Props{
+  task:Task;
+  onToggle:(id:string)=>void;
+  onDelete:(id:string)=>void;
 }
 
 export default function TaskCard({
   task,
   onToggle,
   onDelete,
-}: TaskCardProps) {
-  return (
-    <View style={styles.card}>
+}:Props){
+
+  const { subjects } = useSubjects();
+
+  const subject = subjects.find(
+    item => item.id === task.subjectId
+  );
+
+  return(
+
+    <Card>
+
       <TouchableOpacity
         style={styles.content}
-        onPress={() => onToggle(task.id)}
+        onPress={()=>onToggle(task.id)}
       >
+
         <Ionicons
           name={
             task.completed
@@ -38,10 +47,31 @@ export default function TaskCard({
         />
 
         <View style={styles.info}>
+
+          {subject && (
+
+            <View
+              style={[
+                styles.subjectBadge,
+                {
+                  backgroundColor:subject.color
+                }
+              ]}
+            >
+
+              <Text style={styles.subjectText}>
+                {subject.name}
+              </Text>
+
+            </View>
+
+          )}
+
           <Text
             style={[
               styles.title,
-              task.completed && styles.completed,
+              task.completed &&
+              styles.completed
             ]}
           >
             {task.title}
@@ -50,11 +80,13 @@ export default function TaskCard({
           <Text style={styles.description}>
             {task.description}
           </Text>
+
         </View>
+
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={() => onDelete(task.id)}
+        onPress={()=>onDelete(task.id)}
       >
         <Ionicons
           name="trash"
@@ -62,56 +94,54 @@ export default function TaskCard({
           color={Colors.danger}
         />
       </TouchableOpacity>
-    </View>
+
+    </Card>
+
   );
 }
 
-const styles = StyleSheet.create({
-
-card:{
-    backgroundColor:Colors.surface,
-    padding:18,
-    borderRadius:18,
-    marginBottom:15,
-    flexDirection:"row",
-    justifyContent:"space-between",
-    alignItems:"center",
-    shadowColor:"#000",
-    shadowOpacity:0.08,
-    shadowRadius:8,
-
-shadowOffset:{
-    width:0,
-    height:4
-},
-elevation:3
-},
+const styles=StyleSheet.create({
 
 content:{
-    flexDirection:"row",
-    alignItems:"center",
-    flex:1
+  flexDirection:"row",
+  flex:1,
+  alignItems:"center"
 },
 
 info:{
-    marginLeft:15,
-    flex:1
+  marginLeft:15,
+  flex:1
+},
+
+subjectBadge:{
+    alignSelf:"flex-start",
+    paddingHorizontal:12,
+    paddingVertical:5,
+    borderRadius:20,
+    marginBottom:10,
+},
+
+subjectText:{
+    color:"#FFF",
+    fontSize:11,
+    fontWeight:"700",
+    letterSpacing:0.4,
 },
 
 title:{
-    fontSize:17,
-    fontWeight:"600",
-    color:Colors.text
+  fontSize:17,
+  fontWeight:"700",
+  color:Colors.text
 },
 
 description:{
-    marginTop:4,
-    fontSize:14,
-    color:Colors.textSecondary
+  marginTop:5,
+  color:Colors.textSecondary
 },
 
 completed:{
-    textDecorationLine:"line-through",
-    opacity:0.55
+  textDecorationLine:"line-through",
+  opacity:.55
 }
+
 });

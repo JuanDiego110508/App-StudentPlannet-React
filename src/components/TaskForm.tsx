@@ -1,8 +1,13 @@
-import React, { useState } from "react";
-import { View, TextInput, StyleSheet } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, StyleSheet } from "react-native";
+import { Picker } from "@react-native-picker/picker";
 
 import Colors from "../constants/Colors";
+import InputField from "./InputField";
 import CustomButton from "./CustomButton";
+
+import { Subject } from "../types/Subject";
+import * as SubjectService from "../services/subjectService";
 
 interface TaskFormProps {
   onSubmit: (
@@ -16,10 +21,31 @@ export default function TaskForm({ onSubmit }: TaskFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [subjectId, setSubjectId] = useState("");
+
+  useEffect(() => {
+    loadSubjects();
+  }, []);
+
+  async function loadSubjects() {
+    const data = await SubjectService.getSubjects();
+    setSubjects(data);
+
+    if (data.length > 0) {
+      setSubjectId(data[0].id);
+    }
+  }
+
   function handleSubmit() {
     if (!title.trim()) return;
+    if (!subjectId) return;
 
-    onSubmit(title, description, "1");
+    onSubmit(
+      title,
+      description,
+      subjectId
+    );
 
     setTitle("");
     setDescription("");
@@ -27,59 +53,71 @@ export default function TaskForm({ onSubmit }: TaskFormProps) {
 
   return (
     <View style={styles.container}>
-      <TextInput
-        placeholder="Título de la tarea"
+
+      <InputField
+        placeholder="Título"
         value={title}
         onChangeText={setTitle}
-        style={styles.input}
       />
 
-      <TextInput
+      <InputField
         placeholder="Descripción"
         value={description}
         onChangeText={setDescription}
-        style={[styles.input, styles.description]}
         multiline
+        style={styles.description}
       />
+
+      <View style={styles.pickerContainer}>
+        <Picker
+          selectedValue={subjectId}
+          onValueChange={setSubjectId}
+          style={styles.picker}
+        >
+          {subjects.map(subject => (
+            <Picker.Item
+              key={subject.id}
+              label={subject.name}
+              value={subject.id}
+            />
+          ))}
+        </Picker>
+      </View>
 
       <CustomButton
         title="Agregar tarea"
         onPress={handleSubmit}
       />
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
 
-container:{
-    backgroundColor:"#FFF",
-    padding:18,
+  container:{
+    backgroundColor:Colors.surface,
     borderRadius:18,
-    marginBottom:22,
-    shadowColor:"#000",
-    shadowOpacity:0.08,
-    shadowRadius:8,
+    padding:18,
+    marginBottom:20,
+  },
 
-    shadowOffset:{
-    width:0,
-    height:4
-    },
-    elevation:3
-},
-
-input:{
-    borderWidth:1,
-    borderColor:Colors.border,
-    borderRadius:12,
-    paddingHorizontal:14,
-    paddingVertical:12,
-    fontSize:16,
-    marginBottom:15,
-    backgroundColor:"#FAFAFA"
-},
-description:{
+  description:{
     height:90,
-    textAlignVertical:"top"
-}
+    textAlignVertical:"top",
+  },
+
+  picker:{
+    height:55,
+    color:Colors.text,
+  },
+
+  pickerContainer: {
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 12,
+    marginBottom: 16,
+    overflow: "hidden",
+},
 });

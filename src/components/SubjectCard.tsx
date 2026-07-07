@@ -1,63 +1,76 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import {View, Text, TouchableOpacity, StyleSheet,} from "react-native";
 
-import Colors from "../constants/Colors";
 import { Subject } from "../types/Subject";
+import Colors from "../constants/Colors";
+import Card from "./Card";
 
 interface SubjectCardProps {
   subject: Subject;
+  onDelete: (id: string) => void;
 }
 
 export default function SubjectCard({
   subject,
+  onDelete,
 }: SubjectCardProps) {
   return (
-    <View style={styles.card}>
+    <Card style={styles.card}>
       <View
         style={[
-          styles.color,
+          styles.colorBar,
           { backgroundColor: subject.color },
         ]}
       />
 
-      <View>
-        <Text style={styles.name}>
-          {subject.name}
-        </Text>
+      <View style={styles.info}>
+        <Text style={styles.name}>{subject.name}</Text>
 
         <Text style={styles.teacher}>
-          {subject.teacher}
+          👨‍🏫 {subject.teacher}
         </Text>
       </View>
-    </View>
+
+      <TouchableOpacity
+        onPress={() => onDelete(subject.id)}
+      >
+        <Text style={styles.delete}>🗑️</Text>
+      </TouchableOpacity>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Colors.surface,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 14,
     flexDirection: "row",
     alignItems: "center",
+    marginBottom: 15,
   },
 
-  color: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    marginRight: 14,
+  colorBar: {
+    width: 8,
+    height: 60,
+    borderRadius: 8,
+    marginRight: 15,
+  },
+
+  info: {
+    flex: 1,
   },
 
   name: {
     fontSize: 17,
-    fontWeight: "600",
+    fontWeight: "700",
     color: Colors.text,
   },
 
   teacher: {
+    marginTop: 5,
     color: Colors.textSecondary,
-    marginTop: 2,
+    fontSize: 14,
+  },
+
+  delete: {
+    fontSize: 22,
   },
 });

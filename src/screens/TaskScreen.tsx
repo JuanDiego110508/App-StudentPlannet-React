@@ -35,34 +35,34 @@ export default function TasksScreen() {
   }
 
   return (
-    <View style={styles.container}>
+  <View style={styles.container}>
+  <Header
+    title="Mis tareas"
+    subtitle="Organiza todas tus actividades."
+  />
 
-      <Header
-        title="Mis tareas"
-        subtitle="Organiza todas tus actividades."
+  <TaskForm onSubmit={addTask} />
+
+  <FlatList
+    style={{ flex: 1 }}
+    data={tasks}
+    keyExtractor={(item) => item.id}
+    renderItem={({ item }) => (
+      <TaskCard
+        task={item}
+        onToggle={completeTask}
+        onDelete={deleteTask}
       />
-
-      <TaskForm onSubmit={addTask} />
-
-      <FlatList
-        data={tasks}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>
-            No hay tareas registradas.
-          </Text>
-        }
-        renderItem={({ item }) => (
-          <TaskCard
-            task={item}
-            onToggle={completeTask}
-            onDelete={deleteTask}
-          />
-        )}
-      />
-
-    </View>
+    )}
+    ListEmptyComponent={
+      <Text style={styles.emptyText}>
+        No hay tareas registradas.
+      </Text>
+    }
+    contentContainerStyle={styles.listContent}
+    showsVerticalScrollIndicator={false}
+  />
+</View>
   );
 }
 
@@ -71,6 +71,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
     padding: 20,
+  },
+
+  listContent: {
+    paddingBottom: 120,
   },
 
   loadingContainer: {
